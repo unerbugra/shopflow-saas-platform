@@ -569,8 +569,7 @@ app.get('/api/admin/orders', authMiddleware, async (req: Request, res: Response)
       `
       SELECT *
       FROM orders
-      ORDER BY created_at DESC, id DESC;
-      `
+      ORDER BY order_date DESC, id DESC;      `
     );
 
     const orders = orderResult.rows;
