@@ -590,6 +590,36 @@ app.get('/api/admin/orders', authMiddleware, async (req: Request, res: Response)
 
 });
 
+app.get('/api/admin/orders/:id', authMiddleware, async (req: Request, res:Response) => {
+
+    const orderId = Number(req.params.id);
+    const userRole = (req as any).user.role;
+
+
+    if (userRole !== "admin") {
+    
+      return res.status(403).json({
+      success: false,
+      message: "Bu işlem için yetkiniz bulunmamaktadır."
+    });
+  }
+
+    if (
+      !Number.isInteger(orderId) ||
+      orderId <= 0 ||
+      orderId > 2147483647
+) 
+{
+  
+      return res.status(400).json({
+      success: false,
+      message: "Geçersiz sipariş ID'si."
+  });
+}
+  
+
+});
+
 
 
 
