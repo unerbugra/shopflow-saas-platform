@@ -616,6 +616,40 @@ app.get('/api/admin/orders/:id', authMiddleware, async (req: Request, res:Respon
       message: "Geçersiz sipariş ID'si."
   });
 }
+
+      const orderResult = await query(
+
+        'SELECT * FROM orders WHERE id = $1',
+        [orderId]
+      )
+
+      if(orderResult.rows.length===0){
+
+        return res.status(404).json({
+          success: false,
+          message: `Sipariş bulunamadı.`
+        });
+
+      }
+
+      const customerId = orderResult.rows[0].customer_id;
+
+      const customerResult = await query(
+        'SELECT id, first_name, last_name, email, phone, address FROM customers WHERE id = $1',
+        [customerId]
+      )
+
+      const orderItemsResult = await query(
+        `SELECT 
+        order_items.product_id,
+        products.name,
+        order_items.quantity,
+        order_items.unit_price
+        FROM order_items
+        INNER JOIN products ON order_items.product_id = products.id
+        WHERE order_items.order_id = $1`,
+        [orderId]
+);
   
 
 });
