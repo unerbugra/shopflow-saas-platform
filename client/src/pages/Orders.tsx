@@ -66,6 +66,7 @@ export default function Orders() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
+  const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
 
   useEffect(() => {
     if (authLoading) return;
@@ -411,7 +412,10 @@ export default function Orders() {
                     return (
                       <tr
                         key={order.id}
-                        className="group transition-colors hover:bg-violet-50/40"
+                        onClick={() => {
+                          setSelectedOrderId(order.id);
+                        }}
+                        className="group cursor-pointer transition-colors hover:bg-violet-50/40"
                       >
                         <td className="px-6 py-5">
                           <div className="flex items-center gap-3">
