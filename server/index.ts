@@ -5,6 +5,7 @@ import { pool, query } from './db.js';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { NextFunction } from 'express';
+import { data } from 'autoprefixer';
 
 dotenv.config();
 
@@ -590,70 +591,90 @@ app.get('/api/admin/orders', authMiddleware, async (req: Request, res: Response)
 
 });
 
-app.get('/api/admin/orders/:id', authMiddleware, async (req: Request, res:Response) => {
+app.get('/api/admin/orders/:id', authMiddleware, async (req: Request, res: Response) => {
 
-    const orderId = Number(req.params.id);
-    const userRole = (req as any).user.role;
+  const orderId = Number(req.params.id);
+  const userRole = (req as any).user.role;
 
-
-    if (userRole !== "admin") {
-    
-      return res.status(403).json({
+  if (userRole !== "admin") {
+    return res.status(403).json({
       success: false,
       message: "Bu işlem için yetkiniz bulunmamaktadır."
     });
   }
 
-    if (
-      !Number.isInteger(orderId) ||
-      orderId <= 0 ||
-      orderId > 2147483647
-) 
-{
-  
-      return res.status(400).json({
+  if (
+    !Number.isInteger(orderId) ||
+    orderId <= 0 ||
+    orderId > 2147483647
+  ) {
+    return res.status(400).json({
       success: false,
       message: "Geçersiz sipariş ID'si."
-  });
-}
+    });
+  }
 
-      const orderResult = await query(
+  try {
 
-        'SELECT * FROM orders WHERE id = $1',
-        [orderId]
-      )
+    const orderResult = await query(
+      'SELECT * FROM orders WHERE id = $1',
+      [orderId]
+    );
 
-      if(orderResult.rows.length===0){
+    if (orderResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Sipariş bulunamadı."
+      });
+    }
 
-        return res.status(404).json({
-          success: false,
-          message: `Sipariş bulunamadı.`
-        });
+    const customerId = orderResult.rows[0].customer_id;
 
-      }
+    const customerResult = await query(
+      'SELECT id, first_name, last_name, email, phone, address FROM customers WHERE id = $1',
+      [customerId]
+    );
 
-      const customerId = orderResult.rows[0].customer_id;
+    if (customerResult.rows.length === 0) {
+      return res.status(500).json({
+        success: false,
+        message: "Siparişe ait müşteri bilgileri bulunamadı."
+      });
+    }
 
-      const customerResult = await query(
-        'SELECT id, first_name, last_name, email, phone, address FROM customers WHERE id = $1',
-        [customerId]
-      )
-
-      const orderItemsResult = await query(
-        `SELECT 
+    const orderItemsResult = await query(
+      `SELECT
         order_items.product_id,
         products.name,
         order_items.quantity,
         order_items.unit_price
-        FROM order_items
-        INNER JOIN products ON order_items.product_id = products.id
-        WHERE order_items.order_id = $1`,
-        [orderId]
-);
-  
+      FROM order_items
+      INNER JOIN products ON order_items.product_id = products.id
+      WHERE order_items.order_id = $1`,
+      [orderId]
+    );
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        order: orderResult.rows[0],
+        customer: customerResult.rows[0],
+        items: orderItemsResult.rows
+      }
+    });
+
+  } catch (error) {
+
+    console.error("Sipariş detayları getirilirken hata oluştu:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Sipariş detayları getirilirken bir hata oluştu."
+    });
+
+  }
 
 });
-
 
 
 
