@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
+import OrderDetails from "../components/OrderDetails";
 
 type Order = {
   id: number;
@@ -506,6 +507,15 @@ export default function Orders() {
           Shopflow Admin Dashboard
         </div>
       </div>
+
+      {/* ORDER DETAILS DRAWER */}
+      {selectedOrderId !== null && (
+        <OrderDetails
+          key={selectedOrderId}
+          orderId={selectedOrderId}
+          onClose={() => setSelectedOrderId(null)}
+        />
+      )}
     </div>
   );
 }
