@@ -745,6 +745,15 @@ app.patch('/api/admin/orders/:id/status', authMiddleware, async (req: Request, r
     message: "Sipariş bulunamadı."
     });
   }
+
+  return res.status(200).json({
+  success: true,
+  message: "Sipariş durumu başarıyla güncellendi.",
+  data: updateResult.rows[0]
+});
+
+  
+
 } catch (error) {
   console.error(error);
 
@@ -753,6 +762,8 @@ app.patch('/api/admin/orders/:id/status', authMiddleware, async (req: Request, r
     message: "Sipariş durumu güncellenirken bir hata oluştu."
   });
 }
+
+  
 
 });
 
