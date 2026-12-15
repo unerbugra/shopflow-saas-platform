@@ -677,34 +677,15 @@ app.get('/api/admin/orders/:id', authMiddleware, async (req: Request, res: Respo
 });
 
 app.patch('/api/admin/orders/:id/status', authMiddleware, async (req: Request, res: Response) => {
-    
+
   const { status } = req.body ?? {};
   const orderId = Number(req.params.id);
   const userRole = (req as any).user.role;
 
-  const allowedStatuses = [
-  "pending",
-  "processing",
-  "completed",
-  "cancelled"
-];
-
-    if(!allowedStatuses.includes(status)) {
-      
-      return res.status(400).json({
-      success: false,
-      message: "Geçersiz sipariş durumu."
-    
-    });
-  }
-
-
-    if (userRole !== "admin") {
-      
-      return res.status(403).json({
+  if (userRole !== "admin") {
+    return res.status(403).json({
       success: false,
       message: "Bu işlem için yetkiniz bulunmamaktadır."
-    
     });
   }
 
@@ -718,52 +699,51 @@ app.patch('/api/admin/orders/:id/status', authMiddleware, async (req: Request, r
       message: "Geçersiz sipariş ID'si."
     });
   }
-  
+
+  const allowedStatuses = [
+    "pending",
+    "processing",
+    "completed",
+    "cancelled"
+  ];
+
+  if (!allowedStatuses.includes(status)) {
+    return res.status(400).json({
+      success: false,
+      message: "Geçersiz sipariş durumu."
+    });
+  }
+
   try {
-    
-    const orderCheck = await query(
-    'SELECT EXISTS (SELECT 1 FROM orders WHERE id = $1)',
-    [orderId]
 
-  );
+    const updateResult = await query(
+      'UPDATE orders SET status = $1 WHERE id = $2 RETURNING *',
+      [status, orderId]
+    );
 
-  if (orderCheck.rows[0].exists === false) {
-    
-    return res.status(404).json({
-    success: false,
-    message: "Bu sipariş mevcut değil."
+    if (updateResult.rowCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Sipariş bulunamadı."
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Sipariş durumu başarıyla güncellendi.",
+      data: updateResult.rows[0]
+    });
+
+  } catch (error) {
+
+    console.error("Sipariş durumu güncellenirken hata oluştu:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Sipariş durumu güncellenirken bir hata oluştu."
     });
 
   }
-
-  const updateResult = await query('UPDATE orders SET status = $1 WHERE id = $2 RETURNING *' , [status, orderId])
-
-  if(updateResult.rowCount===0){
-
-    return res.status(404).json({
-    success: false,
-    message: "Sipariş bulunamadı."
-    });
-  }
-
-  return res.status(200).json({
-  success: true,
-  message: "Sipariş durumu başarıyla güncellendi.",
-  data: updateResult.rows[0]
-});
-
-  
-
-} catch (error) {
-  console.error(error);
-
-  return res.status(500).json({
-    success: false,
-    message: "Sipariş durumu güncellenirken bir hata oluştu."
-  });
-}
-
-  
 
 });
 
