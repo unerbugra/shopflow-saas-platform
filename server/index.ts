@@ -682,10 +682,29 @@ app.patch('/api/admin/orders/:id/status', authMiddleware, async (req: Request, r
   const orderId = Number(req.params.id);
   const userRole = (req as any).user.role;
 
-  if (userRole !== "admin") {
-    return res.status(403).json({
+  const allowedStatuses = [
+  "pending",
+  "processing",
+  "completed",
+  "cancelled"
+];
+
+    if(!allowedStatuses.includes(status)) {
+      
+      return res.status(400).json({
+      success: false,
+      message: "Geçersiz sipariş durumu."
+    
+    });
+  }
+
+
+    if (userRole !== "admin") {
+      
+      return res.status(403).json({
       success: false,
       message: "Bu işlem için yetkiniz bulunmamaktadır."
+    
     });
   }
 
@@ -700,7 +719,42 @@ app.patch('/api/admin/orders/:id/status', authMiddleware, async (req: Request, r
     });
   }
   
+  try {
+    
+    const orderCheck = await query(
+    'SELECT EXISTS (SELECT 1 FROM orders WHERE id = $1)',
+    [orderId]
+
+  );
+
+  if (orderCheck.rows[0].exists === false) {
+    
+    return res.status(404).json({
+    success: false,
+    message: "Bu sipariş mevcut değil."
     });
+
+  }
+
+  const updateResult = await query('UPDATE orders SET status = $1 WHERE id = $2 RETURNING *' , [status, orderId])
+
+  if(updateResult.rowCount===0){
+
+    return res.status(404).json({
+    success: false,
+    message: "Sipariş bulunamadı."
+    });
+  }
+} catch (error) {
+  console.error(error);
+
+  return res.status(500).json({
+    success: false,
+    message: "Sipariş durumu güncellenirken bir hata oluştu."
+  });
+}
+
+});
 
 
 
