@@ -408,6 +408,24 @@ const OrderDetails = ({
                 </p>
               </section>
 
+            {/* ORDER STATUS MANAGEMENT */}
+            <section>
+              <h3>Sipariş durumunu güncelle</h3>
+
+              <label htmlFor="order-status">Yeni sipariş durumu</label>
+
+              <select id="order-status">
+                <option value="pending">Beklemede</option>
+                <option value="processing">Hazırlanıyor</option>
+                <option value="completed">Tamamlandı</option>
+                <option value="cancelled">İptal Edildi</option>
+              </select>
+
+              <button type="button">
+                Durumu güncelle
+              </button>
+            </section>
+
               {/* CUSTOMER INFORMATION */}
               <section>
                 <h3 className="mb-3 text-sm font-bold text-[#211B35]">
