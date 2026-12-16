@@ -102,6 +102,22 @@ const OrderDetails = ({
   const [retryCount, setRetryCount] = useState(0);
   const [selectedStatus, setSelectedStatus] = useState<string>("");
 
+  const updateStatusMutation = useMutation({
+    
+    mutationFn: async (status: string) => {
+      const response = await axios.patch(`${import.meta.env.VITE_API_URL}/api/admin/orders/${orderId}/status`, { status }, {
+          
+        headers: {
+            Authorization: `Bearer ${token}`
+          }
+        })
+    
+      return response.data.data;
+  },
+
+  
+  });
+
   const drawerRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
