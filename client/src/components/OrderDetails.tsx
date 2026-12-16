@@ -445,9 +445,13 @@ const OrderDetails = ({
 
               <button   
                 onClick={() => updateStatusMutation.mutate(selectedStatus)} 
+                disabled={updateStatusMutation.isPending}
                 type="button">
-                Durumu güncelle
+                {updateStatusMutation.isPending ? 'Kaydediliyor...' : 'Durumu güncelle'}                
               </button>
+
+              {updateStatusMutation.isError && <p>Bir hata oluştu.</p>}
+              {updateStatusMutation.isSuccess && <p>Başarıyla kaydedildi!</p>}
             </section>
 
               {/* CUSTOMER INFORMATION */}
