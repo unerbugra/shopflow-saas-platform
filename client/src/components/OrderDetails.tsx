@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
+import { useMutation } from "@tanstack/react-query";
 
 interface Order {
   id: number;
@@ -99,6 +100,7 @@ const OrderDetails = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
+  const [selectedStatus, setSelectedStatus] = useState<string>("");
 
   const drawerRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -138,6 +140,7 @@ const OrderDetails = ({
 
         if (!controller.signal.aborted) {
           setOrderDetails(response.data.data);
+          setSelectedStatus(response.data.data.order.status)
         }
       } catch (error) {
         if (
@@ -414,7 +417,10 @@ const OrderDetails = ({
 
               <label htmlFor="order-status">Yeni sipariş durumu</label>
 
-              <select id="order-status">
+              <select 
+                        value={selectedStatus}   
+                        onChange={(e) => setSelectedStatus(e.target.value)}
+                        id="order-status">
                 <option value="pending">Beklemede</option>
                 <option value="processing">Hazırlanıyor</option>
                 <option value="completed">Tamamlandı</option>
