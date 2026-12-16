@@ -443,7 +443,9 @@ const OrderDetails = ({
                 <option value="cancelled">İptal Edildi</option>
               </select>
 
-              <button type="button">
+              <button   
+                onClick={() => updateStatusMutation.mutate(selectedStatus)} 
+                type="button">
                 Durumu güncelle
               </button>
             </section>
