@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
@@ -16,27 +15,23 @@ type Filter = "all" | "pending" | "processing" | "completed" | "cancelled";
 
 const statusConfig: Record<
   string,
-  { label: string; classes: string; dot: string }
+  { label: string; classes: string }
 > = {
   pending: {
     label: "Beklemede",
     classes: "bg-amber-50 text-amber-700 ring-amber-200/70",
-    dot: "bg-amber-500",
   },
   processing: {
     label: "Hazırlanıyor",
     classes: "bg-violet-50 text-violet-700 ring-violet-200/70",
-    dot: "bg-violet-500",
   },
   completed: {
     label: "Tamamlandı",
     classes: "bg-emerald-50 text-emerald-700 ring-emerald-200/70",
-    dot: "bg-emerald-500",
   },
   cancelled: {
     label: "İptal Edildi",
     classes: "bg-rose-50 text-rose-700 ring-rose-200/70",
-    dot: "bg-rose-500",
   },
 };
 
@@ -70,16 +65,16 @@ export default function Orders() {
   const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
 
   const handleOrderUpdated = (updatedOrder: Order) => {
-  setOrders((previous) => {
-    return previous.map((order) => {
-      if (order.id === updatedOrder.id) {
-        return updatedOrder;
-      }
+    setOrders((previous) => {
+      return previous.map((order) => {
+        if (order.id === updatedOrder.id) {
+          return updatedOrder;
+        }
 
-      return order;
+        return order;
+      });
     });
-  });
-};
+  };
 
   useEffect(() => {
     if (authLoading) return;
@@ -190,16 +185,6 @@ export default function Orders() {
             <p className="mt-2 text-sm text-slate-500">
               Mağazana gelen siparişleri tek bir yerden takip et.
             </p>
-          </div>
-
-          <div className="flex items-center gap-2 self-start rounded-xl border border-violet-100 bg-white px-4 py-3 shadow-sm">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-30" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
-            </span>
-            <span className="text-xs font-medium text-slate-600">
-              Sipariş paneli
-            </span>
           </div>
         </div>
 
@@ -419,7 +404,6 @@ export default function Orders() {
                         label: order.status,
                         classes:
                           "bg-slate-50 text-slate-600 ring-slate-200",
-                        dot: "bg-slate-400",
                       };
 
                     return (
@@ -475,11 +459,8 @@ export default function Orders() {
 
                         <td className="px-6 py-5">
                           <span
-                            className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-semibold ring-1 ring-inset ${status.classes}`}
+                            className={`inline-flex items-center rounded-full px-3 py-1.5 text-[11px] font-semibold ring-1 ring-inset ${status.classes}`}
                           >
-                            <span
-                              className={`h-1.5 w-1.5 rounded-full ${status.dot}`}
-                            />
                             {status.label}
                           </span>
                         </td>
@@ -521,14 +502,14 @@ export default function Orders() {
       </div>
 
       {/* ORDER DETAILS DRAWER */}
-          {selectedOrderId !== null && (
-      <OrderDetails
-        key={selectedOrderId}
-        orderId={selectedOrderId}
-        onClose={() => setSelectedOrderId(null)}
-        onOrderUpdated={handleOrderUpdated}
-      />
-    )}
+      {selectedOrderId !== null && (
+        <OrderDetails
+          key={selectedOrderId}
+          orderId={selectedOrderId}
+          onClose={() => setSelectedOrderId(null)}
+          onOrderUpdated={handleOrderUpdated}
+        />
+      )}
     </div>
   );
 }

@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import axios from "axios";
@@ -48,27 +47,23 @@ interface OrderDetailsProps {
 
 const statusConfig: Record<
   string,
-  { label: string; classes: string; dot: string }
+  { label: string; classes: string }
 > = {
   pending: {
     label: "Beklemede",
     classes: "bg-amber-50 text-amber-700 ring-amber-200/70",
-    dot: "bg-amber-500",
   },
   processing: {
     label: "Hazırlanıyor",
     classes: "bg-violet-50 text-violet-700 ring-violet-200/70",
-    dot: "bg-violet-500",
   },
   completed: {
     label: "Tamamlandı",
     classes: "bg-emerald-50 text-emerald-700 ring-emerald-200/70",
-    dot: "bg-emerald-500",
   },
   cancelled: {
     label: "İptal Edildi",
     classes: "bg-rose-50 text-rose-700 ring-rose-200/70",
-    dot: "bg-rose-500",
   },
 };
 
@@ -105,33 +100,33 @@ const OrderDetails = ({
   const [selectedStatus, setSelectedStatus] = useState<string>("");
 
   const updateStatusMutation = useMutation({
-  mutationFn: async (status: string) => {
-    const response = await axios.patch(
-      `${import.meta.env.VITE_API_URL}/api/admin/orders/${orderId}/status`,
-      { status },
-      {
-        headers: {
-          Authorization: `Bearer ${token}`
+    mutationFn: async (status: string) => {
+      const response = await axios.patch(
+        `${import.meta.env.VITE_API_URL}/api/admin/orders/${orderId}/status`,
+        { status },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
         }
-      }
-    );
+      );
 
-    return response.data.data;
-  },
+      return response.data.data;
+    },
 
-  onSuccess: (updatedOrder) => {
-    setOrderDetails((previous) => {
-      if (!previous) return previous;
+    onSuccess: (updatedOrder) => {
+      setOrderDetails((previous) => {
+        if (!previous) return previous;
 
-      return {
-        ...previous,
-        order: updatedOrder
-      };
-    });
+        return {
+          ...previous,
+          order: updatedOrder
+        };
+      });
 
-    onOrderUpdated(updatedOrder);
-  },
-});
+      onOrderUpdated(updatedOrder);
+    },
+  });
 
   const drawerRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -171,7 +166,7 @@ const OrderDetails = ({
 
         if (!controller.signal.aborted) {
           setOrderDetails(response.data.data);
-          setSelectedStatus(response.data.data.order.status)
+          setSelectedStatus(response.data.data.order.status);
         }
       } catch (error) {
         if (
@@ -284,7 +279,6 @@ const OrderDetails = ({
     ? statusConfig[orderDetails.order.status] || {
         label: orderDetails.order.status,
         classes: "bg-slate-50 text-slate-600 ring-slate-200",
-        dot: "bg-slate-400",
       }
     : null;
 
@@ -354,11 +348,8 @@ const OrderDetails = ({
 
           {status && (
             <span
-              className={`mt-4 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ${status.classes}`}
+              className={`mt-4 inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ${status.classes}`}
             >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${status.dot}`}
-              />
               {status.label}
             </span>
           )}
@@ -442,32 +433,54 @@ const OrderDetails = ({
                 </p>
               </section>
 
-            {/* ORDER STATUS MANAGEMENT */}
-            <section>
-              <h3>Sipariş durumunu güncelle</h3>
+              {/* ORDER STATUS MANAGEMENT */}
+              <section className="rounded-2xl border border-slate-200 bg-white p-5">
+                <h3 className="mb-5 text-base font-semibold text-slate-900">
+                  Sipariş durumunu güncelle
+                </h3>
 
-              <label htmlFor="order-status">Yeni sipariş durumu</label>
+                <label
+                  htmlFor="order-status"
+                  className="mb-2 block text-sm font-medium text-slate-600"
+                >
+                  Yeni sipariş durumu
+                </label>
 
-              <select 
-                        value={selectedStatus}   
-                        onChange={(e) => setSelectedStatus(e.target.value)}
-                        id="order-status">
-                <option value="pending">Beklemede</option>
-                <option value="processing">Hazırlanıyor</option>
-                <option value="completed">Tamamlandı</option>
-                <option value="cancelled">İptal Edildi</option>
-              </select>
+                <select
+                  value={selectedStatus}
+                  onChange={(e) => setSelectedStatus(e.target.value)}
+                  id="order-status"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none transition-colors focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+                >
+                  <option value="pending">Beklemede</option>
+                  <option value="processing">Hazırlanıyor</option>
+                  <option value="completed">Tamamlandı</option>
+                  <option value="cancelled">İptal Edildi</option>
+                </select>
 
-              <button   
-                onClick={() => updateStatusMutation.mutate(selectedStatus)} 
-                disabled={updateStatusMutation.isPending}
-                type="button">
-                {updateStatusMutation.isPending ? 'Kaydediliyor...' : 'Durumu güncelle'}                
-              </button>
+                <button
+                  onClick={() => updateStatusMutation.mutate(selectedStatus)}
+                  disabled={updateStatusMutation.isPending}
+                  type="button"
+                  className="mt-4 w-full rounded-lg bg-violet-700 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {updateStatusMutation.isPending
+                    ? "Kaydediliyor..."
+                    : "Durumu güncelle"}
+                </button>
 
-              {updateStatusMutation.isError && <p>Bir hata oluştu.</p>}
-              {updateStatusMutation.isSuccess && <p>Başarıyla kaydedildi!</p>}
-            </section>
+                {updateStatusMutation.isError && (
+                  <p role="alert" className="mt-3 text-sm text-red-600">
+                    Bir hata oluştu.
+                  </p>
+                )}
+
+                {updateStatusMutation.isSuccess && (
+                  <p role="status" className="mt-3 text-sm text-emerald-700">
+                    Başarıyla kaydedildi!
+                  </p>
+                )}
+              </section>
 
               {/* CUSTOMER INFORMATION */}
               <section>
