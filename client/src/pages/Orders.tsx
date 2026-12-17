@@ -69,6 +69,18 @@ export default function Orders() {
   const [filter, setFilter] = useState<Filter>("all");
   const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
 
+  const handleOrderUpdated = (updatedOrder: Order) => {
+  setOrders((previous) => {
+    return previous.map((order) => {
+      if (order.id === updatedOrder.id) {
+        return updatedOrder;
+      }
+
+      return order;
+    });
+  });
+};
+
   useEffect(() => {
     if (authLoading) return;
 
@@ -509,13 +521,14 @@ export default function Orders() {
       </div>
 
       {/* ORDER DETAILS DRAWER */}
-      {selectedOrderId !== null && (
-        <OrderDetails
-          key={selectedOrderId}
-          orderId={selectedOrderId}
-          onClose={() => setSelectedOrderId(null)}
-        />
-      )}
+          {selectedOrderId !== null && (
+      <OrderDetails
+        key={selectedOrderId}
+        orderId={selectedOrderId}
+        onClose={() => setSelectedOrderId(null)}
+        onOrderUpdated={handleOrderUpdated}
+      />
+    )}
     </div>
   );
 }

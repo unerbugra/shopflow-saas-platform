@@ -43,6 +43,7 @@ interface OrderDetailsResponse {
 interface OrderDetailsProps {
   orderId: number;
   onClose: () => void;
+  onOrderUpdated: (updatedOrder: Order) => void;
 }
 
 const statusConfig: Record<
@@ -91,6 +92,7 @@ const formatDate = (date: string) => {
 const OrderDetails = ({
   orderId,
   onClose,
+  onOrderUpdated
 }: OrderDetailsProps) => {
   const { token, loading: authLoading } = useAuth();
 
@@ -126,6 +128,8 @@ const OrderDetails = ({
         order: updatedOrder
       };
     });
+
+    onOrderUpdated(updatedOrder);
   },
 });
 
