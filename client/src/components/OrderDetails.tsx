@@ -103,20 +103,31 @@ const OrderDetails = ({
   const [selectedStatus, setSelectedStatus] = useState<string>("");
 
   const updateStatusMutation = useMutation({
-    
-    mutationFn: async (status: string) => {
-      const response = await axios.patch(`${import.meta.env.VITE_API_URL}/api/admin/orders/${orderId}/status`, { status }, {
-          
+  mutationFn: async (status: string) => {
+    const response = await axios.patch(
+      `${import.meta.env.VITE_API_URL}/api/admin/orders/${orderId}/status`,
+      { status },
+      {
         headers: {
-            Authorization: `Bearer ${token}`
-          }
-        })
-    
-      return response.data.data;
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+
+    return response.data.data;
   },
 
-  
-  });
+  onSuccess: (updatedOrder) => {
+    setOrderDetails((previous) => {
+      if (!previous) return previous;
+
+      return {
+        ...previous,
+        order: updatedOrder
+      };
+    });
+  },
+});
 
   const drawerRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
