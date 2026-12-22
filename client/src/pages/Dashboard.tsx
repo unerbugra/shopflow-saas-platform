@@ -10,9 +10,9 @@ interface Product {
 
 export default function Dashboard() {
   const [productList, setProductList] = useState<Product[]>([]);
-  
+
   const [newProduct, setNewProduct] = useState({ name: '', description: '', price: '', stock_quantity: '' });
-  
+
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
 
@@ -34,10 +34,16 @@ export default function Dashboard() {
     e.preventDefault();
     fetch('http://localhost:5001/api/products', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${localStorage.getItem('shopflow_token')}`
+      },      
       body: JSON.stringify(newProduct)
     })
-      .then(res => res.json())
+      .then(res => {
+        if (!res.ok) throw new Error("Ürün ekleme işlemi başarısız");
+        return res.json();
+      })
       .then(data => {
         console.log('Ürün başarıyla eklendi:', data);
         setProductList(prev => [data, ...prev]);

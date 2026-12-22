@@ -11,11 +11,11 @@ interface Product {
 }
 
 export default function Products() {
-  
+
   const [productList, setProductList] = useState<Product[]>([]);
-    
+
   const [newProduct, setNewProduct] = useState({ name: '', description: '', price: '', stock_quantity: '' });
-    
+
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingProductId, setEditingProductId] = useState<number | null>(null);
@@ -23,7 +23,7 @@ export default function Products() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
 
-  
+
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault(); // Prevents page refresh
@@ -36,7 +36,10 @@ export default function Products() {
   const method = isEditing ? 'PUT' : 'POST';
     fetch(url, {
       method: method,
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${localStorage.getItem('shopflow_token')}`
+      },
       body: JSON.stringify(newProduct)
     })
      .then(res => {
@@ -82,7 +85,10 @@ export default function Products() {
     console.log("Delete product with ID:", id);   
     setDeletingProductId(id);
     fetch(`http://localhost:5001/api/products/${id}`, {
-      method: 'DELETE'
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem('shopflow_token')}`
+      }
     })
     .then(res => {
       if (!res.ok) throw new Error("Silme işlemi başarısız");
@@ -228,7 +234,7 @@ export default function Products() {
       ) : (
         /* Ürün Kartları Container */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          
+
           {productList.map((product: Product) => (
             <div onClick={() => setSelectedProduct(product)} 
               key={product.id} 
@@ -251,7 +257,7 @@ export default function Products() {
                 <h3 className="text-lg font-bold text-gray-800 group-hover:text-[#ff6000] transition-colors line-clamp-1">
                   {product.name}
                 </h3>
-                
+
                 <p className="text-gray-400 text-sm mt-2 line-clamp-2 min-h-[40px]">
                   {product.description || 'Açıklama belirtilmemiş.'}
                 </p>
@@ -281,7 +287,7 @@ export default function Products() {
   >
     Düzenle
   </button>
-  
+
   <button 
     onClick={(e) => { 
       e.stopPropagation(); // <-- Sihirli dokunuş: Tıklamanın karta sıçramasını engeller!
