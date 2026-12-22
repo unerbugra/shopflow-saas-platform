@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import Modal from 'react-modal'; 
 import ProductDetailModal from '../components/ProductDetailModal';
 
 
@@ -20,7 +19,7 @@ export default function Products() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingProductId, setEditingProductId] = useState<number | null>(null);
-  const [deletingProductId, setDeletingProductId] = useState<number | null>(null);
+  const [, setDeletingProductId] = useState<number | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
 
