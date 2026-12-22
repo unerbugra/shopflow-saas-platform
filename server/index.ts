@@ -53,6 +53,17 @@ export const authMiddleware = (req: Request, res: Response, next: NextFunction) 
   }
 };
 
+const adminMiddleware = (req: Request, res: Response, next: NextFunction) => {
+  if ((req as any).user?.role !== 'admin') {
+    return res.status(403).json({
+      success: false,
+      message: "Bu işlem için yetkiniz bulunmamaktadır."
+    });
+  }
+
+  next();
+};
+
 app.get('/api/products', async (req: Request, res: Response) => {
   try {
     const result = await query('SELECT * FROM products');
@@ -79,7 +90,7 @@ app.get('/api/products/:id', async (req: Request, res: Response) => {
   }
 });
 
-app.post('/api/products', async (req: Request, res: Response) => {
+app.post('/api/products', authMiddleware, adminMiddleware, async (req: Request, res: Response) => {
   const { name, description, price, stock_quantity } = req.body;
   try {
     const result = await query(
@@ -94,7 +105,7 @@ app.post('/api/products', async (req: Request, res: Response) => {
   }
 });
 
-app.put('/api/products/:id', async (req: Request, res: Response) => {
+app.put('/api/products/:id', authMiddleware, adminMiddleware, async (req: Request, res: Response) => {
   const productId = req.params.id;
   const { name, description, price, stock_quantity } = req.body;
   try {
@@ -113,8 +124,8 @@ app.put('/api/products/:id', async (req: Request, res: Response) => {
   }
 });
 
-app.delete('/api/products/:id', async (req: Request, res: Response) => {
-  const productId = req.params.id;
+app.delete('/api/products/:id', authMiddleware, adminMiddleware, async (req: Request, res: Response) => {
+    const productId = req.params.id;
   try {
     const result = await query('DELETE FROM products WHERE id = $1 RETURNING *', [productId]);
     if (result.rows.length === 0) {
