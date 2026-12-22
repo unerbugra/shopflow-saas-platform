@@ -463,16 +463,13 @@ app.post('/api/orders', authMiddleware, async (req: Request, res: Response) => {
     }
 
     // 3. Toplam tutarı PostgreSQL NUMERIC aritmetiğiyle hesapla
-    const totalResult = await client.query(
+      const totalResult = await client.query(
       `
-      SELECT SUM(
-        p.price * ci.quantity
-      ) AS total_amount
-      FROM cart_items ci
-      JOIN products p ON p.id = ci.product_id
-      WHERE ci.customer_id = $1;
+        SELECT SUM(item.quantity * item.unit_price) AS total_amount
+        FROM jsonb_to_recordset($1::jsonb)
+        AS item(quantity integer, unit_price numeric);
       `,
-      [customerId]
+      [JSON.stringify(products)]
     );
 
     const totalAmount = totalResult.rows[0].total_amount;
@@ -515,13 +512,14 @@ app.post('/api/orders', authMiddleware, async (req: Request, res: Response) => {
       );
     }
 
-    // 6. Sipariş başarılıysa sepeti temizle
-    await client.query(
-      `
-      DELETE FROM cart_items
-      WHERE customer_id = $1;
-      `,
-      [customerId]
+    // 6. Yalnızca siparişe dahil edilen ürünleri sepetten sil
+      await client.query(
+  `
+        DELETE FROM cart_items
+        WHERE customer_id = $1
+        AND product_id = ANY($2::integer[]);
+  `,
+      [customerId, products.map(product => product.product_id)]
     );
 
     // 7. Tüm işlemleri kalıcı hale getir
