@@ -1,7 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
-import { useCart } from '../context/CartContext';
 
 interface Product {
   id: number;
@@ -13,99 +11,185 @@ interface Product {
 
 export default function CustomerStorefront() {
   const [productList, setProductList] = useState<Product[]>([]);
-  const { cart } = useCart();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     async function getProducts() {
       try {
         const result = await fetch("http://localhost:5001/api/products");
-        const data = await result.json();
 
+        if (!result.ok) {
+          throw new Error("Ürünler yüklenemedi.");
+        }
+
+        const data = await result.json();
         setProductList(data);
+
       } catch (error) {
         console.error("Bir hata oluştu:", error);
+        setError(true);
+
+      } finally {
+        setLoading(false);
       }
     }
 
     getProducts();
   }, []);
 
-  const cartItemCount = cart.reduce(
-    (total, cartItem) => total + cartItem.quantity,
-    0
-  );
-
   return (
-    <div className="min-h-screen bg-white px-8 py-10">
-      <div className="mx-auto max-w-7xl">
+    <main className="min-h-screen bg-slate-50">
 
-        {/* Header */}
-        <div className="mb-10">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
 
-          <div className="flex items-start justify-between gap-6">
+        {/* Hero */}
+        <section className="relative overflow-hidden rounded-2xl bg-slate-900 px-6 py-10 sm:px-10 lg:px-12 lg:py-14">
 
-            {/* Header Text */}
+          <div className="relative z-10 max-w-xl">
+
+            <p className="text-sm font-medium text-indigo-300 mb-4">
+              Shopflow Mağaza
+            </p>
+
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
+              İhtiyacınız olan ürünler,
+              <span className="block text-indigo-300">
+                tek bir yerde.
+              </span>
+            </h1>
+
+            <p className="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed max-w-md">
+              Ürünlerimizi inceleyin, sepetinizi oluşturun ve alışverişinizi tamamlayın.
+            </p>
+
+            <a
+              href="#products"
+              className="inline-flex items-center gap-2 mt-7 bg-white hover:bg-slate-100 text-slate-900 px-5 py-3 rounded-lg text-sm font-semibold transition-colors"
+            >
+              Ürünleri İncele
+
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="w-4 h-4"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14m-6-6 6 6-6 6" />
+              </svg>
+            </a>
+
+          </div>
+
+          {/* Dekoratif geometrik alan */}
+          <div
+            aria-hidden="true"
+            className="hidden lg:block absolute right-0 top-0 h-full w-2/5 overflow-hidden"
+          >
+            <div className="absolute -right-20 -top-32 w-96 h-96 rounded-full border border-slate-700" />
+            <div className="absolute -right-8 -top-20 w-72 h-72 rounded-full border border-slate-700" />
+            <div className="absolute right-20 top-16 w-36 h-36 rounded-3xl bg-indigo-500/20 rotate-12" />
+            <div className="absolute right-40 top-32 w-28 h-28 rounded-2xl border border-indigo-400/30 -rotate-12" />
+          </div>
+
+        </section>
+
+        {/* Ürün Kataloğu */}
+        <section id="products" className="mt-12 scroll-mt-28">
+
+          <div className="flex items-end justify-between gap-4 mb-6">
+
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.25em] text-purple-600">
-                Shopflow Store
-              </p>
+              <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+                Tüm Ürünler
+              </h2>
 
-              <h1 className="mt-2 text-4xl font-black tracking-tight text-black">
-                Keşfet, beğen, satın al.
-              </h1>
-
-              <p className="mt-3 max-w-2xl text-gray-500">
-                Shopflow'a hoş geldiniz. Güncel ürünleri inceleyin ve size uygun olanı keşfedin.
+              <p className="mt-1 text-sm text-slate-500">
+                Mağazamızdaki ürünleri keşfedin.
               </p>
             </div>
 
-            {/* Cart */}
-            <Link
-              to="/cart"
-              className="group relative flex shrink-0 items-center gap-4 rounded-2xl border border-gray-200 bg-white px-5 py-3.5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-purple-200 hover:shadow-lg hover:shadow-purple-100"
-            >
-              {/* Cart Icon */}
-              <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-purple-50 text-xl transition-colors group-hover:bg-purple-100">
-                🛒
-
-                {cartItemCount > 0 && (
-                  <span className="absolute -right-2 -top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-purple-600 px-1.5 text-xs font-bold text-white shadow-sm">
-                    {cartItemCount}
-                  </span>
-                )}
-              </div>
-
-              {/* Cart Text */}
-              <div className="hidden text-left sm:block">
-                <p className="text-xs font-medium text-gray-400">
-                  Alışveriş
-                </p>
-
-                <p className="font-bold text-gray-900 transition-colors group-hover:text-purple-600">
-                  Sepetim
-                </p>
-              </div>
-
-              {/* Arrow */}
-              <span className="hidden text-lg text-gray-300 transition-all group-hover:translate-x-1 group-hover:text-purple-500 sm:block">
-                →
+            {!loading && !error && (
+              <span className="text-sm text-slate-500 shrink-0">
+                {productList.length} ürün
               </span>
-            </Link>
+            )}
 
           </div>
 
-          {/* Products */}
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {productList.map((product) => (
-              <ProductCard
-                key={product.id}
-                item={product}
+          {loading ? (
+
+            <div className="flex items-center justify-center py-24">
+              <div
+                role="status"
+                aria-label="Ürünler yükleniyor"
+                className="w-9 h-9 rounded-full border-2 border-indigo-100 border-t-indigo-600 animate-spin"
               />
-            ))}
-          </div>
+            </div>
+
+          ) : error ? (
+
+            <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center">
+              <h3 className="font-semibold text-slate-900">
+                Ürünler yüklenemedi
+              </h3>
+
+              <p className="text-sm text-slate-500 mt-2">
+                Lütfen daha sonra tekrar deneyin.
+              </p>
+            </div>
+
+          ) : productList.length === 0 ? (
+
+            <div className="bg-white border border-dashed border-slate-300 rounded-2xl p-12 text-center">
+              <h3 className="font-semibold text-slate-900">
+                Henüz ürün bulunmuyor
+              </h3>
+
+              <p className="text-sm text-slate-500 mt-2">
+                Yeni ürünler eklendiğinde burada görüntülenecektir.
+              </p>
+            </div>
+
+          ) : (
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+
+              {productList.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  item={product}
+                />
+              ))}
+
+            </div>
+
+          )}
+
+        </section>
+      </div>
+
+      {/* Footer */}
+      <footer className="mt-12 border-t border-slate-200 bg-white">
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-wrap items-center justify-between gap-4">
+
+          <span className="text-sm font-semibold text-slate-900">
+            Shopflow
+          </span>
+
+          <p className="text-xs text-slate-500">
+            © {new Date().getFullYear()} Shopflow.
+          </p>
 
         </div>
-      </div>
-    </div>
+
+      </footer>
+
+    </main>
   );
 }

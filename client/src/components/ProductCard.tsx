@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useCart } from "../context/CartContext";
 
-
 interface Product {
   id: number;
   name: string;
@@ -11,203 +10,197 @@ interface Product {
 }
 
 interface ProductCardProps {
-  item: Product; 
+  item: Product;
 }
 
-export default function ProductCard({item}:ProductCardProps){
-
+export default function ProductCard({ item }: ProductCardProps) {
   const [quantity, setQuantity] = useState(1);
   const { addToCart } = useCart();
 
-  
-    
-    const handleAddToCart = () => {
-    addToCart(item, quantity)
+  const isOutOfStock = item.stock_quantity <= 0;
+
+  const handleAddToCart = () => {
+    if (isOutOfStock || quantity > item.stock_quantity) return;
+
+    addToCart(item, quantity);
   };
 
- 
-  function minQuantity(){
+  function minQuantity() {
+    if (quantity <= 1) return;
 
-    if(quantity<2){
-
-      return;
-    }
-
-    else{
-
-      setQuantity(quantity - 1)
-    }
-
-  }
-  
-  function maxQuantity(){
-
-    if(quantity===item.stock_quantity){
-
-
-      return;
-
-      
-    }
-
-    else{
-
-        setQuantity(quantity + 1);
-
-      }
+    setQuantity(quantity - 1);
   }
 
-    if (item.stock_quantity === 0) {
+  function maxQuantity() {
+    if (quantity >= item.stock_quantity) return;
+
+    setQuantity(quantity + 1);
+  }
+
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-gray-200 bg-white p-6 opacity-60 shadow-sm">
+    <article className="group flex flex-col h-full overflow-hidden bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-indigo-200 hover:shadow-md transition-all duration-200">
 
-      <div className="absolute left-0 top-0 h-1.5 w-full bg-gray-300"></div>
+      {/* Ürün Görsel Alanı */}
+      <div className="relative flex items-center justify-center h-40 bg-slate-100">
 
-      <div className="mb-6 flex h-44 items-center justify-center rounded-2xl bg-gray-100">
-        <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gray-200 text-4xl grayscale">
-          📦
-        </div>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="0.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="w-16 h-16 text-slate-400"
+          aria-hidden="true"
+        >
+          <path d="m3 7 9-4 9 4v10l-9 4-9-4z" />
+          <path d="m3 7 9 4 9-4M12 11v10M7.5 5l9 4" />
+        </svg>
+
+        <span
+          className={`absolute top-3 right-3 rounded-md px-2.5 py-1 text-xs font-medium ${
+            isOutOfStock
+              ? 'bg-white text-red-600'
+              : 'bg-white text-emerald-700'
+          }`}
+        >
+          {isOutOfStock ? 'Stokta Yok' : 'Stokta'}
+        </span>
+
       </div>
 
-      <div className="space-y-3">
+      {/* Ürün Bilgileri */}
+      <div className="flex flex-col flex-1 p-5">
 
-        <div className="flex items-start justify-between gap-4">
+        <h3 className="text-base font-semibold text-slate-900 leading-snug">
+          {item.name}
+        </h3>
 
-          <h1 className="text-xl font-bold leading-tight text-gray-500">
-            {item.name}
-          </h1>
-
-          <span className="shrink-0 rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-600">
-            Stok Tükendi
-          </span>
-
-        </div>
-
-        <p className="min-h-[48px] text-sm leading-6 text-gray-400">
-          {item.description}
+        <p className="mt-2 text-sm text-slate-500 leading-relaxed break-words">
+          {item.description || 'Açıklama belirtilmemiş.'}
         </p>
 
-        <div className="pt-2">
+        <div className="mt-auto pt-5">
 
-          <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-            Fiyat
+          <p className="text-2xl font-bold tracking-tight text-slate-900">
+            {Number(item.price).toLocaleString('tr-TR', {
+              style: 'currency',
+              currency: 'TRY'
+            })}
           </p>
 
-          <p className="mt-1 text-3xl font-black tracking-tight text-gray-400">
-            ₺{item.price}
-          </p>
-
-        </div>
-
-      </div>
-
-      <div className="mt-6 border-t border-gray-200 pt-5">
-
-        <button
-          disabled
-          className="w-full cursor-not-allowed rounded-xl bg-gray-200 px-5 py-3 text-sm font-bold text-gray-500"
-        >
-          Stokta Yok
-        </button>
-
-      </div>
-
-    </div>
-  );
-}
-  
-    return(
-
-      <div className="group relative overflow-hidden rounded-3xl border border-purple-100 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-purple-200 hover:shadow-xl hover:shadow-purple-100/70">
-
-        {/* Üst dekoratif mor alan */}
-        <div className="absolute left-0 top-0 h-1.5 w-full bg-gradient-to-r from-purple-400 via-purple-600 to-purple-400"></div>
-
-        {/* Ürün ikonu / görsel alanı */}
-        <div className="mb-6 flex h-44 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-50 to-white">
-          <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-purple-100 text-4xl shadow-inner transition-transform duration-300 group-hover:scale-105">
-            📦
-          </div>
-        </div>
-
-        {/* Ürün bilgileri */}
-        <div className="space-y-3">
-
-          <div className="flex items-start justify-between gap-4">
-
-            <h1 className="text-xl font-bold leading-tight text-gray-900">
-              {item.name}
-            </h1>
-
-            <span className="shrink-0 rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-700">
-              Stok: {item.stock_quantity}
-            </span>
-
-          </div>
-
-          <p className="min-h-[48px] text-sm leading-6 text-gray-500">
-            {item.description}
-          </p>
-
-          <div className="pt-2">
-
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-              Fiyat
+          {!isOutOfStock && (
+            <p className="mt-1 text-xs text-slate-500">
+              Stok: {item.stock_quantity} adet
             </p>
+          )}
 
-            <p className="mt-1 text-3xl font-black tracking-tight text-purple-700">
-              ₺{item.price}
-            </p>
+          {/* Sepet İşlemleri */}
+          <div className="mt-5 pt-4 border-t border-slate-100">
 
-          </div>
+            {isOutOfStock ? (
 
-        </div>
+              <button
+                type="button"
+                disabled
+                className="w-full py-2.5 rounded-lg bg-slate-100 text-slate-400 text-sm font-semibold cursor-not-allowed"
+              >
+                Stokta Yok
+              </button>
 
-        {/* Alt bölüm */}
-        <div className="mt-6 border-t border-purple-100 pt-5">
+            ) : (
 
-          <div className="flex items-center justify-between gap-4">
+              <div className="flex flex-col gap-3">
 
-            <div>
+                {/* Adet Seçimi */}
+                <div className="flex items-center justify-between">
 
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">
-                Adet
-              </p>
+                  <span className="text-sm text-slate-500">
+                    Adet
+                  </span>
 
-              <div className="flex items-center overflow-hidden rounded-xl border border-purple-200 bg-purple-50">
+                  <div className="inline-flex items-center rounded-lg border border-slate-200 overflow-hidden">
 
+                    <button
+                      type="button"
+                      onClick={minQuantity}
+                      disabled={quantity <= 1}
+                      aria-label="Adedi azalt"
+                      className="w-9 h-9 flex items-center justify-center text-slate-600 hover:bg-slate-50 disabled:text-slate-300 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        className="w-4 h-4"
+                        aria-hidden="true"
+                      >
+                        <path d="M5 12h14" />
+                      </svg>
+                    </button>
+
+                    <span className="min-w-10 h-9 px-2 flex items-center justify-center border-x border-slate-200 text-sm font-semibold text-slate-900">
+                      {quantity}
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={maxQuantity}
+                      disabled={quantity >= item.stock_quantity}
+                      aria-label="Adedi artır"
+                      className="w-9 h-9 flex items-center justify-center text-slate-600 hover:bg-slate-50 disabled:text-slate-300 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        className="w-4 h-4"
+                        aria-hidden="true"
+                      >
+                        <path d="M5 12h14M12 5v14" />
+                      </svg>
+                    </button>
+
+                  </div>
+                </div>
+
+                {/* Sepete Ekle */}
                 <button
-                  onClick={minQuantity}
-                  className="flex h-10 w-10 items-center justify-center text-lg font-bold text-purple-700 transition hover:bg-purple-100 active:scale-95"
+                  type="button"
+                  onClick={handleAddToCart}
+                  disabled={quantity > item.stock_quantity}
+                  className="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white rounded-lg py-2.5 text-sm font-semibold transition-colors cursor-pointer"
                 >
-                  -
-                </button>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="w-4 h-4"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 3h2l2.5 12h11L21 7H6" />
+                    <circle cx="9" cy="20" r="1" />
+                    <circle cx="18" cy="20" r="1" />
+                  </svg>
 
-                <p className="flex h-10 min-w-12 items-center justify-center border-x border-purple-200 bg-white px-3 text-sm font-bold text-gray-900">
-                  {quantity}
-                </p>
-
-                <button
-                  onClick={maxQuantity}
-                  className="flex h-10 w-10 items-center justify-center text-lg font-bold text-purple-700 transition hover:bg-purple-100 active:scale-95"
-                >
-                  +
+                  Sepete Ekle
                 </button>
 
               </div>
 
-            </div>
-
-            <button onClick={handleAddToCart} className="mt-6 rounded-xl bg-purple-600 px-5 py-3 text-sm font-bold text-white shadow-md shadow-purple-200 transition-all duration-200 hover:bg-purple-700 hover:shadow-lg hover:shadow-purple-200 active:scale-95">
-              Sepete Ekle
-            </button>
+            )}
 
           </div>
-
         </div>
-
       </div>
 
-      
-    )
-};
+    </article>
+  );
+}

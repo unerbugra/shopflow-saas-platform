@@ -13,27 +13,31 @@ import CustomerSidebar from './components/CustomerSidebar';
 import CartProvider from "./context/CartContext";
 import Cart from "./pages/Cart";
 
-
-// Rotaları ve Sidebar görünümünü Context'e göre yöneteceğimiz ana gövde
 function AppContent() {
   const { user } = useAuth();
 
+  const isAdmin = user?.role === 'admin';
+  const isCustomer = user?.role === 'customer';
+
   return (
-    <div className="flex w-full min-h-screen bg-gray-50 text-gray-900">
+    <div className="flex flex-col w-full min-h-screen bg-slate-50 text-slate-900">
 
-      {/* Kullanıcı rolüne göre Sidebar */}
-      {user && user.role === 'admin' && <Sidebar />}
-      {user && user.role === 'customer' && <CustomerSidebar />}
+      {/* Admin Sidebar */}
+      {isAdmin && <Sidebar />}
 
-      <div className={`flex-1 w-full ${user ? 'pl-64' : ''}`}>
+      {/* Customer Navigation */}
+      {isCustomer && <CustomerSidebar />}
+
+      <div className={`flex-1 w-full ${isAdmin ? 'pl-64' : ''}`}>
+
         <Routes>
 
-          {/* Herkese açık (Public) Rotalar */}
+          {/* Public Rotalar */}
           <Route path="/login" element={<LoginForm />} />
           <Route path="/register" element={<RegisterForm />} />
           <Route path="/unauthorized" element={<Unauthorized />} />
 
-          {/* Ana Sayfa - Kullanıcı rolüne göre */}
+          {/* Ana Sayfa */}
           <Route
             path="/"
             element={
@@ -45,7 +49,7 @@ function AppContent() {
             }
           />
 
-          {/* Korumalı (Protected) Rotalar */}
+          {/* Admin Rotaları */}
           <Route
             path="/orders"
             element={
@@ -64,6 +68,7 @@ function AppContent() {
             }
           />
 
+          {/* Müşteri Rotaları */}
           <Route
             path="/cart"
             element={
@@ -74,6 +79,7 @@ function AppContent() {
           />
 
         </Routes>
+
       </div>
     </div>
   );
