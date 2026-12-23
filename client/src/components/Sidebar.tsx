@@ -43,39 +43,6 @@ export default function Sidebar() {
         </>
       )
     },
-    {
-      name: 'Müşteriler',
-      path: '/customers',
-      icon: (
-        <>
-          <circle cx="9" cy="8" r="3" />
-          <path d="M3 21v-2a6 6 0 0 1 12 0v2" />
-          <path d="M16 5a3 3 0 0 1 0 6M21 21v-2a6 6 0 0 0-4-5.7" />
-        </>
-      )
-    },
-    {
-      name: 'Kampanyalar',
-      path: '/campaigns',
-      icon: (
-        <>
-          <path d="m3 11 17-5v12L3 14z" />
-          <path d="m6 15 2 6h4l-2-5M20 10h2M20 14h2" />
-        </>
-      )
-    },
-    {
-      name: 'Ayarlar',
-      path: '/settings',
-      icon: (
-        <>
-          <path d="M4 6h16M4 12h16M4 18h16" />
-          <circle cx="8" cy="6" r="2" fill="currentColor" />
-          <circle cx="16" cy="12" r="2" fill="currentColor" />
-          <circle cx="10" cy="18" r="2" fill="currentColor" />
-        </>
-      )
-    }
   ];
 
   return (

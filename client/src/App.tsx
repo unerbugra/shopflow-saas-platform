@@ -3,9 +3,6 @@ import Sidebar from './components/Sidebar';
 import Dashboard from './pages/Dashboard';
 import Orders from './pages/Orders';
 import Products from './pages/Products';
-import Customers from './pages/Customers';
-import Campaigns from './pages/Campaigns';
-import Settings from './pages/Settings';
 import LoginForm from './components/Login';
 import ProtectedRoute from './components/ProtectedRoute'; // 2. Koruma kalkanını import ettik
 import { AuthProvider, useAuth } from './context/AuthContext'; 
@@ -39,9 +36,6 @@ function AppContent() {
           <Route path="/" element={<ProtectedRoute allowedRoles={['admin']}><Dashboard /></ProtectedRoute>} />
           <Route path="/orders" element={<ProtectedRoute allowedRoles={['admin']}><Orders /></ProtectedRoute>} />
           <Route path="/products" element={<ProtectedRoute allowedRoles={['admin']}><Products /></ProtectedRoute>} />
-          <Route path="/customers" element={<ProtectedRoute allowedRoles={['admin']}><Customers /></ProtectedRoute>} />
-          <Route path="/campaigns" element={<ProtectedRoute allowedRoles={['admin']}><Campaigns /></ProtectedRoute>} />
-          <Route path="/settings" element={<ProtectedRoute allowedRoles={['admin']}><Settings /></ProtectedRoute>} />
           <Route path="/store" element={<ProtectedRoute allowedRoles={['admin','customer']}><CustomerStorefront /></ProtectedRoute>} />
           <Route path="/cart" element={<ProtectedRoute allowedRoles={['customer']}><Cart /></ProtectedRoute>} />
 
