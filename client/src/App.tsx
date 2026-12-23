@@ -4,11 +4,11 @@ import Dashboard from './pages/Dashboard';
 import Orders from './pages/Orders';
 import Products from './pages/Products';
 import LoginForm from './components/Login';
-import ProtectedRoute from './components/ProtectedRoute'; // 2. Koruma kalkanını import ettik
-import { AuthProvider, useAuth } from './context/AuthContext'; 
+import ProtectedRoute from './components/ProtectedRoute';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import RegisterForm from './components/Register';
 import CustomerStorefront from './pages/CustomerStorefront';
-import Unauthorized from './pages/Unauthorized'; // Yetkisiz erişim sayfasını import ettik
+import Unauthorized from './pages/Unauthorized';
 import CustomerSidebar from './components/CustomerSidebar';
 import CartProvider from "./context/CartContext";
 import Cart from "./pages/Cart";
@@ -16,29 +16,62 @@ import Cart from "./pages/Cart";
 
 // Rotaları ve Sidebar görünümünü Context'e göre yöneteceğimiz ana gövde
 function AppContent() {
-  const { user } = useAuth(); // Güncel giriş durumunu kontrol ediyoruz
+  const { user } = useAuth();
 
   return (
     <div className="flex w-full min-h-screen bg-gray-50 text-gray-900">
-      {/* 3. KRİTİK DOKUNUŞ: Kullanıcı giriş yapmadıysa Sidebar'ı tamamen gizle */}
+
+      {/* Kullanıcı rolüne göre Sidebar */}
       {user && user.role === 'admin' && <Sidebar />}
       {user && user.role === 'customer' && <CustomerSidebar />}
 
-      {/* Eğer kullanıcı giriş yapmadıysa, menü gizlendiği için pl-64 (sol boşluk) kalkmalı */}
-      <div className={`flex-1 w-full ${user ? 'pl-64' : ''}`}> 
+      <div className={`flex-1 w-full ${user ? 'pl-64' : ''}`}>
         <Routes>
-          {/* Herkese açık (Public) Rota */}
+
+          {/* Herkese açık (Public) Rotalar */}
           <Route path="/login" element={<LoginForm />} />
           <Route path="/register" element={<RegisterForm />} />
-          <Route path="/unauthorized" element={<Unauthorized />} /> {/* Yetkisiz erişim sayfası */}
+          <Route path="/unauthorized" element={<Unauthorized />} />
+
+          {/* Ana Sayfa - Kullanıcı rolüne göre */}
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'customer']}>
+                {user?.role === 'customer'
+                  ? <CustomerStorefront />
+                  : <Dashboard />}
+              </ProtectedRoute>
+            }
+          />
 
           {/* Korumalı (Protected) Rotalar */}
-          <Route path="/" element={<ProtectedRoute allowedRoles={['admin']}><Dashboard /></ProtectedRoute>} />
-          <Route path="/orders" element={<ProtectedRoute allowedRoles={['admin']}><Orders /></ProtectedRoute>} />
-          <Route path="/products" element={<ProtectedRoute allowedRoles={['admin']}><Products /></ProtectedRoute>} />
-          <Route path="/store" element={<ProtectedRoute allowedRoles={['admin','customer']}><CustomerStorefront /></ProtectedRoute>} />
-          <Route path="/cart" element={<ProtectedRoute allowedRoles={['customer']}><Cart /></ProtectedRoute>} />
+          <Route
+            path="/orders"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <Orders />
+              </ProtectedRoute>
+            }
+          />
 
+          <Route
+            path="/products"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <Products />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/cart"
+            element={
+              <ProtectedRoute allowedRoles={['customer']}>
+                <Cart />
+              </ProtectedRoute>
+            }
+          />
 
         </Routes>
       </div>

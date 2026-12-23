@@ -27,10 +27,9 @@ export default function LoginForm() {
       console.log('Success:', response.data);
       
       login(response.data.user, response.data.token);
-      navigate('/');
+      navigate('/', { replace: true });
     } catch (error: any) {
-      console.error('Error:', error.response?.data || error.message);
-      // Backend'den gelen hata mesajını veya genel bir mesajı ekrana basıyoruz
+      
       setErrorMsg(error.response?.data?.message || 'Giriş yapılırken bir hata oluştu şef.');
     } finally {
       setIsSubmitting(false);

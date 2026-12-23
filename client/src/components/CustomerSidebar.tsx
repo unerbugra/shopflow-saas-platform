@@ -13,7 +13,7 @@ const location = useLocation();
   }
 
   const menuItems = [
-    {name: 'Mağaza', icon: '🏬', path: '/store' },
+    {name: 'Mağaza', icon: '🏬', path: '/' },
     { name: 'Çıkış Yap', icon: '🚪' },
 
   ];

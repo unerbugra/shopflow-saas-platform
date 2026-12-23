@@ -93,7 +93,7 @@ export default function Cart() {
   }
 
   function handleContinueShopping() {
-    navigate("/store");
+    navigate("/");
   }
 
   return (

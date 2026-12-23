@@ -59,9 +59,8 @@ export default function RegisterForm() {
       });
       
       
-      // Backend'den artık token ve user döndüğü için anında login yaptırıyoruz!
       login(response.data.user, response.data.token);
-      navigate('/'); // Giriş başarılı, doğrudan Dashboard'a!
+      navigate('/', { replace: true });
       
     } catch (error: any) {
       console.error('Register Error:', error.response?.data || error.message);
