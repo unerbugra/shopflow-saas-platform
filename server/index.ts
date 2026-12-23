@@ -817,11 +817,43 @@ app.patch('/api/admin/orders/:id/status', authMiddleware, async (req: Request, r
 
 
 app.post('/api/auth/register', async (req: Request, res: Response) => {  
-  const { first_name, last_name, email, password, phone, address } = req.body;
-  
-  if (!email || !password || !first_name || !last_name) {
-    return res.status(400).json({ success: false, message: "Lütfen gerekli alanları doldurun." });
-  }
+  const { first_name, last_name, email, password, phone, address } = req.body ?? {};
+
+if (
+  typeof first_name !== 'string' || !first_name.trim() ||
+  typeof last_name !== 'string' || !last_name.trim() ||
+  typeof email !== 'string' || !email.trim() ||
+  typeof password !== 'string' || !password.trim()
+) {
+  return res.status(400).json({
+    success: false,
+    message: "Lütfen gerekli alanları doğru şekilde doldurun."
+  });
+}
+
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  return res.status(400).json({
+    success: false,
+    message: "Geçerli bir email adresi giriniz."
+  });
+}
+
+if (password.length < 8 || Buffer.byteLength(password, 'utf8') > 72) {
+  return res.status(400).json({
+    success: false,
+    message: "Şifre en az 8 karakter ve en fazla 72 byte olmalıdır."
+  });
+}
+
+if (
+  (phone != null && typeof phone !== 'string') ||
+  (address != null && typeof address !== 'string')
+) {
+  return res.status(400).json({
+    success: false,
+    message: "Geçersiz telefon veya adres bilgisi."
+  });
+}
 
   try {
     const emailCheck = await query('SELECT EXISTS(SELECT 1 FROM customers WHERE email = $1)', [email]);
@@ -865,11 +897,17 @@ app.post('/api/auth/register', async (req: Request, res: Response) => {
 });
 
 app.post('/api/auth/login', async (req: Request, res: Response) => {
-  const { email, password } = req.body;
+  const { email, password } = req.body ?? {};
 
-  if (!email || !password) {
-    return res.status(400).json({ success: false, message: "Lütfen email ve şifre girin." });
-  }
+if (
+  typeof email !== 'string' || !email.trim() ||
+  typeof password !== 'string' || !password.trim()
+) {
+  return res.status(400).json({
+    success: false,
+    message: "Lütfen geçerli email ve şifre girin."
+  });
+}
 
   try {
     const userCheck = await query('SELECT * FROM customers WHERE email = $1', [email]);

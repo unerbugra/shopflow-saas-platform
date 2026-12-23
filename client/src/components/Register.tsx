@@ -38,6 +38,14 @@ export default function RegisterForm() {
       return;
     }
 
+  if (
+    formData.password.length < 8 ||
+    new TextEncoder().encode(formData.password).length > 72
+  ) {
+    setErrorMsg('Şifre en az 8 karakter ve en fazla 72 byte olmalıdır.');
+    return;
+  }
+    
     setIsSubmitting(true);
     
     try {
@@ -50,7 +58,6 @@ export default function RegisterForm() {
         address: formData.address
       });
       
-      console.log('Register Success:', response.data);
       
       // Backend'den artık token ve user döndüğü için anında login yaptırıyoruz!
       login(response.data.user, response.data.token);
