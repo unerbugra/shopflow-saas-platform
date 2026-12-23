@@ -64,7 +64,65 @@ const adminMiddleware = (req: Request, res: Response, next: NextFunction) => {
   next();
 };
 
-app.get('/api/products', async (req: Request, res: Response) => {
+const validateProductId = (req: Request, res: Response, next: NextFunction) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isSafeInteger(id) || id <= 0 || id > 2147483647) {
+    return res.status(400).json({
+      success: false,
+      message: "Geçersiz ürün ID."
+    });
+  }
+
+  next();
+};
+
+const validateProductInput = (req: Request, res: Response, next: NextFunction) => {
+  const { name, description, price, stock_quantity } = req.body ?? {};
+
+  if (typeof name !== 'string' || !name.trim()) {
+    return res.status(400).json({
+      success: false,
+      message: "Geçerli bir ürün adı giriniz."
+    });
+  }
+
+  if (typeof description !== 'string') {
+    return res.status(400).json({
+      success: false,
+      message: "Geçersiz ürün açıklaması."
+    });
+  }
+
+  if (
+    (typeof price !== 'number' && typeof price !== 'string') ||
+    String(price).trim() === '' ||
+    !Number.isFinite(Number(price)) ||
+    Number(price) < 0
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Geçersiz ürün fiyatı."
+    });
+  }
+
+  if (
+    (typeof stock_quantity !== 'number' && typeof stock_quantity !== 'string') ||
+    String(stock_quantity).trim() === '' ||
+    !Number.isSafeInteger(Number(stock_quantity)) ||
+    Number(stock_quantity) < 0 ||
+    Number(stock_quantity) > 2147483647
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Geçersiz stok miktarı."
+    });
+  }
+
+  next();
+};
+
+  app.get('/api/products', async (req: Request, res: Response) => {
   try {
     const result = await query('SELECT * FROM products');
     const products: Product[] = result.rows;
@@ -75,8 +133,8 @@ app.get('/api/products', async (req: Request, res: Response) => {
   }
 });
 
-app.get('/api/products/:id', async (req: Request, res: Response) => {
-  const productId = req.params.id;
+app.get('/api/products/:id', validateProductId, async (req: Request, res: Response) => {
+    const productId = req.params.id;
   try {
     const result = await query('SELECT * FROM products WHERE id = $1', [productId]);
     if (result.rows.length === 0) {
@@ -90,8 +148,8 @@ app.get('/api/products/:id', async (req: Request, res: Response) => {
   }
 });
 
-app.post('/api/products', authMiddleware, adminMiddleware, async (req: Request, res: Response) => {
-  const { name, description, price, stock_quantity } = req.body;
+app.post('/api/products', authMiddleware, adminMiddleware, validateProductInput, async (req: Request, res: Response) => {
+    const { name, description, price, stock_quantity } = req.body;
   try {
     const result = await query(
       'INSERT INTO products (name, description, price, stock_quantity) VALUES ($1, $2, $3, $4) RETURNING *',
@@ -105,8 +163,8 @@ app.post('/api/products', authMiddleware, adminMiddleware, async (req: Request, 
   }
 });
 
-app.put('/api/products/:id', authMiddleware, adminMiddleware, async (req: Request, res: Response) => {
-  const productId = req.params.id;
+app.put('/api/products/:id', authMiddleware, adminMiddleware, validateProductId, validateProductInput, async (req: Request, res: Response) => {
+    const productId = req.params.id;
   const { name, description, price, stock_quantity } = req.body;
   try {
     const result = await query(
@@ -124,8 +182,8 @@ app.put('/api/products/:id', authMiddleware, adminMiddleware, async (req: Reques
   }
 });
 
-app.delete('/api/products/:id', authMiddleware, adminMiddleware, async (req: Request, res: Response) => {
-    const productId = req.params.id;
+app.delete('/api/products/:id', authMiddleware, adminMiddleware, validateProductId, async (req: Request, res: Response) => {
+      const productId = req.params.id;
   try {
     const result = await query('DELETE FROM products WHERE id = $1 RETURNING *', [productId]);
     if (result.rows.length === 0) {
