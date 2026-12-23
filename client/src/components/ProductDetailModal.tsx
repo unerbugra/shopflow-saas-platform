@@ -8,88 +8,156 @@ interface Product {
   stock_quantity: string;
 }
 
+export default function ProductDetailModal(props: {
+  product: Product | null;
+  onClose: () => void;
+}) {
+  return (
+    <Modal
+      isOpen={props.product !== null}
+      onRequestClose={() => props.onClose()}
+      contentLabel="Ürün Detayları"
+      className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-slate-200 p-6 sm:p-8 outline-none max-h-[90vh] overflow-y-auto"
+      overlayClassName="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+    >
+      {props.product && (
+        <div className="flex flex-col">
 
+          {/* Üst Başlık Alanı */}
+          <div className="flex justify-between items-start gap-4 mb-6 border-b border-slate-100 pb-6">
 
-export default function ProductDetailModal(props: { product: Product | null; onClose: () => void }) {
-        
+            <div className="flex items-start gap-4">
 
-            return(
-           <Modal 
-  isOpen={props.product !== null} 
-  onRequestClose={() => props.onClose()} 
-  contentLabel="Product Details"
-  // Modalın kendi kutusu (Beyaz, yuvarlatılmış köşeler, gölge ve animasyon uyumlu)
-  className="bg-white w-full max-w-lg rounded-2xl shadow-2xl p-8 outline-none max-h-[90vh] overflow-y-auto transform transition-all m-4"
-  // Ekranı kaplayan koyu ve blurlu arka plan
-  overlayClassName="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
->
-  {props.product && (
-    <div className="flex flex-col h-full">
-      {/* Üst Başlık Alanı ve Kapatma Çarpısı */}
-      <div className="flex justify-between items-start mb-6 border-b border-gray-100 pb-4">
-        <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-[#ff6000] bg-orange-50 px-3 py-1 rounded-full">
-            Ürün Detay Kartı
-          </span>
-          <h2 className="text-2xl font-extrabold text-gray-900 mt-2 tracking-tight">
-            {props.product.name}
-          </h2>
-        </div>
-        <button 
-          onClick={() => props.onClose()}
-          className="text-gray-400 hover:text-gray-600 text-xl font-semibold p-1.5 hover:bg-gray-50 rounded-xl transition-all"
-        >
-          ✕
-        </button>
-      </div>
+              <div className="w-12 h-12 shrink-0 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="w-6 h-6"
+                  aria-hidden="true"
+                >
+                  <path d="m3 7 9-4 9 4v10l-9 4-9-4z" />
+                  <path d="m3 7 9 4 9-4M12 11v10M7.5 5l9 4" />
+                </svg>
+              </div>
 
-      {/* Detay Bilgileri İçerik Alanı */}
-      <div className="space-y-5 flex-grow">
-        <div>
-          <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wide">Açıklama</h4>
-          <p className="text-gray-600 mt-1.5 text-sm leading-relaxed bg-gray-50 p-3 rounded-xl border border-gray-100">
-            {props.product.description || 'Bu ürün için bir açıklama belirtilmemiş.'}
-          </p>
-        </div>
+              <div>
+                <p className="text-sm font-medium text-slate-500">
+                  Ürün Detayları
+                </p>
 
-        {/* Fiyat ve Stok İkili Grid Alanı */}
-        <div className="grid grid-cols-2 gap-4">
-          <div className="bg-gradient-to-br from-orange-50/50 to-orange-50 p-4 rounded-xl border border-orange-100/50">
-            <h4 className="text-xs font-bold text-orange-400 uppercase tracking-wide">Birim Fiyat</h4>
-            <p className="text-2xl font-black text-gray-900 mt-1">
-              {props.product.price} <span className="text-sm font-bold text-gray-500">TL</span>
-            </p>
+                <h2 className="text-xl font-bold tracking-tight text-slate-900 mt-1">
+                  {props.product.name}
+                </h2>
+              </div>
+
+            </div>
+
+            <button
+              type="button"
+              onClick={() => props.onClose()}
+              aria-label="Kapat"
+              className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                className="w-5 h-5"
+                aria-hidden="true"
+              >
+                <path d="m6 6 12 12M18 6 6 18" />
+              </svg>
+            </button>
+
           </div>
-          
-          <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
-            <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wide">Stok Durumu</h4>
-            <div className="flex items-center justify-between mt-1">
-              <p className="text-2xl font-bold text-gray-800">
-                {props.product.stock_quantity} <span className="text-sm font-medium text-gray-500">Adet</span>
+
+          {/* Ürün Bilgileri */}
+          <div className="space-y-6">
+
+            {/* Açıklama */}
+            <div>
+              <h4 className="text-sm font-semibold text-slate-700">
+                Açıklama
+              </h4>
+
+              <p className="text-slate-600 mt-2 text-sm leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-100">
+                {props.product.description ||
+                  'Bu ürün için bir açıklama belirtilmemiş.'}
               </p>
-              <span className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
-                Number(props.product.stock_quantity) > 0 
-                  ? 'bg-green-100 text-green-700' 
-                  : 'bg-red-100 text-red-700'
-              }`}>
-                {Number(props.product.stock_quantity) > 0 ? 'Mevcut' : 'Tükendi'}
-              </span>
+            </div>
+
+            {/* Fiyat ve Stok */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+              <div className="bg-indigo-50 p-4 rounded-xl border border-indigo-100">
+
+                <h4 className="text-sm font-medium text-indigo-600">
+                  Birim Fiyat
+                </h4>
+
+                <p className="text-2xl font-bold tracking-tight text-slate-900 mt-2">
+                  {props.product.price}{' '}
+                  <span className="text-sm font-medium text-slate-500">
+                    TL
+                  </span>
+                </p>
+
+              </div>
+
+              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
+
+                <h4 className="text-sm font-medium text-slate-500">
+                  Stok Durumu
+                </h4>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+
+                  <p className="text-2xl font-bold tracking-tight text-slate-900">
+                    {props.product.stock_quantity}{' '}
+                    <span className="text-sm font-medium text-slate-500">
+                      Adet
+                    </span>
+                  </p>
+
+                  <span
+                    className={`px-2.5 py-1 rounded-md text-xs font-medium ${
+                      Number(props.product.stock_quantity) > 0
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : 'bg-red-50 text-red-700'
+                    }`}
+                  >
+                    {Number(props.product.stock_quantity) > 0
+                      ? 'Stokta'
+                      : 'Tükendi'}
+                  </span>
+
+                </div>
+              </div>
+
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* Alt Kapatma Butonu */}
-      <div className="mt-8 pt-4 border-t border-gray-100">
-        <button 
-          onClick={() => props.onClose()}
-          className="w-full bg-gray-900 hover:bg-gray-800 text-white font-bold py-3.5 rounded-xl transition-all shadow-lg shadow-gray-200 active:scale-[0.99]"
-        >
-          Pencereyi Kapat
-        </button>
-      </div>
-    </div>
-  )}
-</Modal>
-            )
-        }
+          {/* Alt Kapatma Butonu */}
+          <div className="mt-8 pt-6 border-t border-slate-100">
+
+            <button
+              type="button"
+              onClick={() => props.onClose()}
+              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl shadow-sm transition-colors cursor-pointer"
+            >
+              Kapat
+            </button>
+
+          </div>
+
+        </div>
+      )}
+    </Modal>
+  );
+}
